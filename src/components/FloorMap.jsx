@@ -353,10 +353,7 @@ export default function FloorMap({
                   ) : table.status === 'reserved' ? (
                     <>
                       <span
-                        className="table-num-text"
-                        style={{
-                          fontSize: primaryLabel && primaryLabel.length > 3 ? 'clamp(10px, 1.15vw, 14px)' : undefined,
-                        }}
+                        className={`table-num-text ${primaryLabel && primaryLabel.length > 3 ? 'is-long' : ''}`}
                       >
                         {primaryLabel || table.reservedPlatform}
                       </span>
@@ -376,12 +373,7 @@ export default function FloorMap({
                   ) : primaryLabel ? (
                     <>
                       <span
-                        className="table-num-text"
-                        style={
-                          primaryLabel.length > 2
-                            ? { fontSize: 'clamp(10px, 1.15vw, 14px)' }
-                            : undefined
-                        }
+                        className={`table-num-text ${primaryLabel.length > 2 ? 'is-long' : ''}`}
                       >
                         {primaryLabel}
                       </span>

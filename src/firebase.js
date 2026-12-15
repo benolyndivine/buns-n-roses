@@ -16,6 +16,15 @@ const LOCAL_STATE_KEY = 'bnr_cafe_state_v2';
 const CAFE_COLLECTION = 'cafes';
 const CAFE_DOC_ID = 'buns-n-roses-main';
 
+const DEFAULT_FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyADNReZ3ciuKqcYK2_g89FfNPo5yFAJ8xs',
+  authDomain: 'buns-n-roses.firebaseapp.com',
+  projectId: 'buns-n-roses',
+  storageBucket: 'buns-n-roses.firebasestorage.app',
+  messagingSenderId: '767011919256',
+  appId: '1:767011919256:web:55ac4467e69bf0b41ec7ed',
+};
+
 function readEnvConfig() {
   const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
   const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
@@ -46,7 +55,7 @@ export function getSavedRuntimeConfig() {
 }
 
 export function getActiveFirebaseConfig() {
-  return getSavedRuntimeConfig() || readEnvConfig();
+  return getSavedRuntimeConfig() || readEnvConfig() || DEFAULT_FIREBASE_CONFIG;
 }
 
 export function saveRuntimeFirebaseConfig(config) {

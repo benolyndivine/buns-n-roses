@@ -61,6 +61,7 @@ export default function App() {
 
   const [fitMobile, setFitMobile] = useState(true);
   const [zoomScale, setZoomScale] = useState(1);
+  const [mobileLocatorOpen, setMobileLocatorOpen] = useState(false);
 
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
@@ -740,6 +741,7 @@ export default function App() {
     <div
       className={[
         'app-shell',
+        isMobileDevice ? 'is-mobile-device' : '',
         isMobileLandscape ? 'is-mobile-landscape' : '',
         isRotated90 ? 'force-landscape' : '',
       ]
@@ -752,7 +754,8 @@ export default function App() {
         <span className="liquid-orb orb-3" />
       </div>
       <div className="mobile-landscape-main">
-        {/* iOS Top Frosted Navigation Bar */}
+        {/* iOS Top Frosted Navigation Bar (Desktop / Tablet only — hidden on iPhone/mobile to maximize map) */}
+      {!isMobileDevice && (
       <header className="ios-navbar">
         <div className="brand-group">
           <div className="brand-icon">
@@ -897,8 +900,10 @@ export default function App() {
           </button>
         </div>
       </header>
+      )}
 
-      {/* Quick Table Number Locator Strip (1..15, 20) */}
+      {/* Quick Table Number Locator Strip (1..15, 20) — Desktop / Tablet only */}
+      {!isMobileDevice && (
       <div className="locator-bar">
         <div className="locator-label">
           <Search size={13} /> Find No.
@@ -931,6 +936,7 @@ export default function App() {
           })}
         </div>
       </div>
+      )}
 
       {/* Main Content Workspace */}
       <main className="main-workspace">
@@ -991,37 +997,181 @@ export default function App() {
                 </div>
               )}
 
-              {/* Floor Switcher Bar: Main Floor <-> Upstairs Cafe & AC Room */}
-              <div className="floor-switcher-bar">
-                <div className="floor-switcher-pills" role="tablist" aria-label="Floor switcher">
-                  <button
-                    type="button"
-                    className={`floor-tab-pill ${activeFloor === 'main' ? 'active' : ''}`}
-                    onClick={() => {
-                      setActiveFloor('main');
-                      setSpottedTableId(null);
-                    }}
-                  >
-                    Main Floor (14)
-                  </button>
-                  <button
-                    type="button"
-                    className={`floor-tab-pill ${activeFloor === 'cafe' ? 'active' : ''}`}
-                    onClick={() => {
-                      setActiveFloor('cafe');
-                      setSpottedTableId(null);
-                    }}
-                  >
-                    Upstairs Cafe 1–4 &amp; AC
-                  </button>
-                </div>
+              {/* Floor Switcher Bar: Desktop/Tablet only (on mobile, floated inside map corner) */}
+              {!isMobileDevice && (
+                <div className="floor-switcher-bar">
+                  <div className="floor-switcher-pills" role="tablist" aria-label="Floor switcher">
+                    <button
+                      type="button"
+                      className={`floor-tab-pill ${activeFloor === 'main' ? 'active' : ''}`}
+                      onClick={() => {
+                        setActiveFloor('main');
+                        setSpottedTableId(null);
+                      }}
+                    >
+                      Main Floor (14)
+                    </button>
+                    <button
+                      type="button"
+                      className={`floor-tab-pill ${activeFloor === 'cafe' ? 'active' : ''}`}
+                      onClick={() => {
+                        setActiveFloor('cafe');
+                        setSpottedTableId(null);
+                      }}
+                    >
+                      Upstairs Cafe 1–4 &amp; AC
+                    </button>
+                  </div>
 
-                {activeFloor === 'cafe' && (
-                  <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                    Tap Round stairs to go downstairs
-                  </span>
-                )}
-              </div>
+                  {activeFloor === 'cafe' && (
+                    <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-secondary)' }}>
+                      Tap Round stairs to go downstairs
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Compact Floating Map Controls for iPhone / Mobile (0px vertical height overhead) */}
+              {isMobileDevice && (
+                <>
+                  <div className="mobile-map-overlay-left">
+                    <div className="floor-switcher-pills mobile-compact" role="tablist" aria-label="Floor switcher">
+                      <button
+                        type="button"
+                        className={`floor-tab-pill ${activeFloor === 'main' ? 'active' : ''}`}
+                        onClick={() => {
+                          setActiveFloor('main');
+                          setSpottedTableId(null);
+                        }}
+                      >
+                        Main
+                      </button>
+                      <button
+                        type="button"
+                        className={`floor-tab-pill ${activeFloor === 'cafe' ? 'active' : ''}`}
+                        onClick={() => {
+                          setActiveFloor('cafe');
+                          setSpottedTableId(null);
+                        }}
+                      >
+                        Upstairs
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mobile-map-overlay-right">
+                    <button
+                      type="button"
+                      className={`mobile-float-btn ${mobileLocatorOpen || spottedTableId ? 'active' : ''}`}
+                      aria-label="Find table number"
+                      title="Find table number"
+                      onClick={() => setMobileLocatorOpen((o) => !o)}
+                    >
+                      <Search size={13} />
+                    </button>
+                    <button
+                      type="button"
+                      className="mobile-float-btn rose"
+                      aria-label="Menu & Bill"
+                      title="Menu & Bill"
+                      onClick={() => {
+                        setReturnToTableAfterMenu(false);
+                        setMenuModalTableId('walkin');
+                      }}
+                    >
+                      <UtensilsCrossed size={13} />
+                      <span>Menu</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`mobile-float-btn ${!fitMobile ? 'active' : ''}`}
+                      aria-label={fitMobile ? 'Zoom & Pan Map' : 'Fit Full Map'}
+                      title={fitMobile ? 'Zoom & Pan Map' : 'Fit Full Map'}
+                      onClick={() => {
+                        setFitMobile((f) => !f);
+                        setZoomScale(1);
+                      }}
+                    >
+                      {fitMobile ? <ZoomIn size={13} /> : <Minimize2 size={13} />}
+                    </button>
+                    {!fitMobile && (
+                      <>
+                        <button
+                          type="button"
+                          className="mobile-float-btn"
+                          aria-label="Zoom out"
+                          onClick={() => setZoomScale((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))))}
+                        >
+                          <ZoomOut size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="mobile-float-btn"
+                          aria-label="Zoom in"
+                          onClick={() => setZoomScale((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className="mobile-float-btn"
+                      aria-label="Toggle orientation"
+                      title={mobileLandscape ? 'Switch to Portrait' : 'Switch to Landscape'}
+                      onClick={() => {
+                        setMobileLandscape((prev) => {
+                          const next = !prev;
+                          if (next) {
+                            window.screen?.orientation?.lock?.('landscape').catch(() => {});
+                          }
+                          return next;
+                        });
+                      }}
+                    >
+                      <RotateCw size={13} />
+                    </button>
+                  </div>
+
+                  {mobileLocatorOpen && (
+                    <div className="mobile-locator-popover">
+                      <div className="locator-scroll">
+                        {TABLE_NUMBERS.map((num) => {
+                          const owner = numberToTable.get(num);
+                          const isSpotted = owner && spottedTableId === owner.id;
+                          const statusClass = owner ? `status-${owner.status}` : 'unassigned';
+                          return (
+                            <button
+                              key={num}
+                              type="button"
+                              className={`num-pill ${statusClass} ${isSpotted ? 'spotted' : ''}`}
+                              onClick={() => {
+                                handleQuickLocateNumber(num);
+                                setMobileLocatorOpen(false);
+                              }}
+                            >
+                              <span>{num}</span>
+                              {owner?.locked && (
+                                <span className="num-lock-tiny">
+                                  <Lock size={8} />
+                                </span>
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="button"
+                        className="mobile-float-btn"
+                        aria-label="Close table finder"
+                        onClick={() => setMobileLocatorOpen(false)}
+                      >
+                        <X size={13} />
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
 
               {/* Spotted Table Beacon Banner */}
               {spottedTable && (
@@ -1083,7 +1233,8 @@ export default function App() {
                 }}
               />
 
-              {/* Legend & Mobile Fit/Zoom Controls */}
+              {/* Legend & Fit/Zoom Controls (Desktop/Tablet only — mobile uses floating corner controls) */}
+              {!isMobileDevice && (
               <div className="map-footer-bar">
                 <div className="legend-pills">
                   <span className="legend-item">
@@ -1146,6 +1297,7 @@ export default function App() {
                   )}
                 </div>
               </div>
+              )}
             </section>
 
             {/* Right Sidebar on Tablet Landscape & Windows Desktop */}
